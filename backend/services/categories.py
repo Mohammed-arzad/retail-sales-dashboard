@@ -1,0 +1,25 @@
+"""Keyword-based product categories (the source CSV has no category column)."""
+import re
+
+CATEGORY_RULES = [  # first match wins
+    ("Christmas & Seasonal", r"CHRISTMAS|XMAS|SANTA|EASTER|ADVENT|REINDEER|SNOW|HALLOWEEN|STOCKING|TREE DECOR"),
+    ("Lighting & Candles", r"LIGHT|LAMP|CANDLE|LANTERN|T-LIGHT|TEALIGHT|LAMPSHADE|INCENSE|FAIRY"),
+    ("Kitchen & Dining", r"MUG|CUP|PLATE|BOWL|TEA\b|TEAPOT|CAKE|SPOON|KITCHEN|BAKING|COOKIE|JAM|JAR|BOTTLE|"
+                         r"APRON|NAPKIN|COASTER|CUTLERY|PICNIC|LUNCH|SALT|TRAY|KNIFE|FORK|GLASS|MILK|SUGAR|CAKESTAND"),
+    ("Bags & Storage", r"BAG|BOX|BASKET|STORAGE|TRUNK|CASE|TIN\b|DRAWER|CABINET|HOLDER|RACK|HOOK|SHELF|BIN\b|CRATE"),
+    ("Toys & Games", r"TOY|GAME|DOLL|PUZZLE|SPACEBOY|DOLLY|BLOCK|PLAYING|SKITTLES|DOMINO|BALLOON|KIT\b|CRAYON"),
+    ("Stationery & Gifts", r"CARD|PAPER|NOTEBOOK|PENCIL|PEN\b|WRAP|GIFT|STICKER|RIBBON|BOOK|STAMP|TAG\b|ALBUM|ERASER|RULER"),
+    ("Jewellery & Accessories", r"NECKLACE|BRACELET|EARRING|BEAD|HAIR|BROOCH|RING\b|PURSE|SCARF|UMBRELLA|BADGE|FAN\b"),
+    ("Garden & Outdoor", r"GARDEN|PLANTER|BIRD|FLOWER|WATERING|PLANT|SEED|POT\b|HERB|GNOME|OUTDOOR|WINDMILL"),
+    ("Home Decor", r"FRAME|HEART|CLOCK|SIGN|DECORATION|MIRROR|VASE|DOORMAT|CUSHION|CURTAIN|WALL|DOOR|"
+                   r"HANGING|BUNTING|METAL|WOODEN|CERAMIC|POSTER|FLAG|BELL|CHIME|SHELL|STAR|BUTTERFLY"),
+]
+_COMPILED = [(name, re.compile(p)) for name, p in CATEGORY_RULES]
+
+
+def categorize(description: str) -> str:
+    d = (description or "").upper()
+    for name, rx in _COMPILED:
+        if rx.search(d):
+            return name
+    return "Other"
